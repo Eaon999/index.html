@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>尋味之旅：搬家打包大作戰！</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #2c1810;
+      --wood-mid: #4a2819;
+      --cardboard-light: #e5be8b;
+      --cardboard-mid: #cfa169;
+      --cardboard-dark: #9c703d;
+      --tape-amber: #d4a36a;
+      --tape-gray: #94a3b8;
+      --ink-dark: #2b180c;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      color: var(--ink-dark);
+      background-color: var(--wood-dark);
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 225, 180, 0.03) 0px,
+          rgba(255, 225, 180, 0.03) 2px,
+          transparent 2px,
+          transparent 64px
+        ),
+        radial-gradient(circle at 50% 15%, rgba(235, 185, 120, 0.16), transparent 60%),
+        linear-gradient(180deg, #3a2015 0%, #24130c 100%);
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    .crate-panel {
+      background: linear-gradient(180deg, #ebd0a6 0%, #d5ad7b 100%);
+      border: 3px solid #5e371b;
+      border-radius: 14px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 248, 232, 0.65),
+        inset 0 -3px 0 rgba(112, 67, 32, 0.35),
+        0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .crate-well {
+      background: linear-gradient(180deg, #25150d 0%, #382014 100%);
+      border: 2px solid #694022;
+      border-radius: 10px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .board-frame {
+      background: linear-gradient(145deg, #c69660 0%, #8c5c30 55%, #69411e 100%);
+      border: 4px solid #472811;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 235, 198, 0.45),
+        0 14px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    #game-canvas {
+      display: block;
+      border-radius: 10px;
+      background: #1a100a;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+    }
+
+    .tactile-btn {
+      position: relative;
+      border-radius: 12px;
+      font-weight: 800;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .tactile-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .tactile-btn:active,
+    .tactile-btn.is-pressed {
+      transform: translateY(3px);
+    }
+
+    .btn-kraft {
+      background: linear-gradient(180deg, #f3d6a7 0%, #d4a36a 100%);
+      color: #2b180c;
+      border: 2px solid #6b3e1e;
+      box-shadow: 0 4px 0 #6b3e1e, 0 6px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-kraft:active,
+    .btn-kraft.is-pressed {
+      box-shadow: 0 1px 0 #6b3e1e, 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #261305;
+      border: 2px solid #78350f;
+      box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-amber:active,
+    .btn-amber.is-pressed {
+      box-shadow: 0 1px 0 #78350f, 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #fff;
+      border: 2px solid #7f1d1d;
+      box-shadow: 0 4px 0 #7f1d1d, 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-danger:active,
+    .btn-danger.is-pressed {
+      box-shadow: 0 1px 0 #7f1d1d, 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .fragile-tag {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      color: #fff;
+      border: 2px solid #7f1d1d;
+      box-shadow: 0 2px 0 #7f1d1d;
+    }
+
+    .key-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 5px;
+      background: #fff4df;
+      border: 1.5px solid #7a4b26;
+      color: #3b200e;
+      box-shadow: 0 1.5px 0 #7a4b26;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between py-3 px-2 sm:px-4">
+  <!-- 頂部標題與搬家故事文案 -->
+  <header class="w-full max-w-4xl flex flex-col items-center mb-2">
+    <div class="crate-panel relative px-6 py-2 flex flex-col items-center justify-center">
+      <span class="fragile-tag font-display text-[10px] sm:text-xs font-black tracking-wider px-2 py-0.5 rounded-md uppercase rotate-6 shadow-md sm:absolute sm:-right-5 sm:-top-2.5">
+        FRAGILE 易碎品
+      </span>
+      <h1 class="font-display font-black text-xl sm:text-2xl tracking-wide text-[#3a1f0e] leading-tight">
+        尋味之旅
+      </h1>
+      <div class="font-display text-sm sm:text-base font-extrabold tracking-wide text-[#5a3317] leading-tight">
+        搬家打包大作戰！
+      </div>
+    </div>
+    <p class="mt-1.5 text-xs sm:text-sm text-amber-100/90 text-center max-w-2xl px-2">
+      即將搬家去新家！快來幫主人整理行李，把重要的物品好好打包，一起前往新的家吧！
+    </p>
+  </header>
+
+  <!-- 主要遊戲區：左側欄 + 中央畫布 + 右側欄 -->
+  <main class="w-full max-w-4xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3 sm:gap-4 my-auto">
+    <!-- 左側資訊與操作指南 -->
+    <aside class="w-full max-w-[360px] lg:w-48 grid grid-cols-3 lg:grid-cols-1 gap-2.5 order-2 lg:order-1">
+      <div class="crate-panel p-2.5 flex flex-col items-center">
+        <div class="text-[11px] font-extrabold tracking-wider text-[#5c3518] mb-1">
+          暫存箱 <span class="opacity-75">HOLD</span>
+        </div>
+        <div class="crate-well w-full h-16 sm:h-20 flex items-center justify-center">
+          <canvas id="hold-canvas" width="96" height="72"></canvas>
+        </div>
+      </div>
+
+      <div class="crate-panel p-2.5 flex flex-col items-center justify-center">
+        <div class="text-[11px] font-extrabold tracking-wider text-[#5c3518]">最高紀錄</div>
+        <div id="high-score" class="font-display text-xl sm:text-2xl font-black text-[#c2410c] leading-tight mt-0.5">0</div>
+      </div>
+
+      <div class="crate-panel p-2.5 flex flex-col items-center justify-center">
+        <div class="text-[11px] font-extrabold tracking-wider text-[#5c3518]">貨車速度</div>
+        <div id="level" class="font-display text-xl sm:text-2xl font-black text-[#2b180c] leading-tight mt-0.5">LV.1</div>
+      </div>
+
+      <div class="crate-panel p-3 col-span-3 lg:col-span-1 hidden sm:block">
+        <div class="text-xs font-black text-[#4a2912] border-b border-[#9e703d]/50 pb-1 mb-2">
+          操作指南
+        </div>
+        <ul class="text-xs space-y-1.5 text-[#3b200e] font-medium">
+          <li class="flex items-center justify-between">
+            <span><span class="key-badge">←</span> <span class="key-badge">→</span></span>
+            <span>搬移</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span><span class="key-badge">↑</span></span>
+            <span>旋轉箱子</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span><span class="key-badge">↓</span></span>
+            <span>加速下放 (+1)</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span><span class="key-badge">Space</span></span>
+            <span>堆疊落底</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span><span class="key-badge">C</span></span>
+            <span>暫存替換</span>
+          </li>
+          <li class="flex items-center justify-between">
+            <span><span class="key-badge">P</span></span>
+            <span>暫停作業</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- 中央主畫布 -->
+    <section class="board-frame relative order-1 lg:order-2 flex items-center justify-center">
+      <div class="relative">
+        <canvas id="game-canvas" width="260" height="520"></canvas>
+
+        <!-- 暫停遮罩 -->
+        <div id="pause-overlay" class="hidden absolute inset-0 rounded-[10px] bg-[#1a0f08]/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
+          <div class="crate-panel px-5 py-4 max-w-[220px] w-full">
+            <div class="font-display text-xl font-black text-[#2b180c] mb-1">打包暫停中</div>
+            <p class="text-xs text-[#573217] mb-3">喝杯茶休息一下，隨時繼續搬家！</p>
+            <button id="resume-btn" type="button" class="tactile-btn btn-amber w-full py-2 text-sm">
+              繼續打包
+            </button>
+          </div>
+        </div>
+
+        <!-- 遊戲結束遮罩 -->
+        <div id="gameover-overlay" class="hidden absolute inset-0 rounded-[10px] bg-[#1a0f08]/82 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
+          <div class="crate-panel px-5 py-4 max-w-[225px] w-full">
+            <div class="font-display text-xl font-black text-[#b91c1c] mb-1">貨車已裝滿！</div>
+            <p class="text-xs text-[#4a2912] mb-2">
+              本次打包積分：<strong id="final-score" class="text-sm text-[#c2410c]">0</strong> 分
+            </p>
+            <button id="modal-restart-btn" type="button" class="tactile-btn btn-amber w-full py-2 text-sm">
+              重新打包
+            </button>
+          </div>
+        </div>
+
+        <!-- 達成最高 LV.5 過關結算遮罩 -->
+        <div id="victory-overlay" class="hidden absolute inset-0 rounded-[10px] bg-[#1a0f08]/84 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
+          <div class="crate-panel px-5 py-4 max-w-[235px] w-full">
+            <div class="font-display text-xl font-black text-[#15803d] mb-1">抵達新家！過關啦</div>
+            <p class="text-xs text-[#4a2912] mb-2 leading-relaxed">
+              恭喜達成最高 <strong>LV.5</strong>！<br>
+              行李全部安全打包完成！
+            </p>
+            <div class="bg-[#fff4df]/80 border border-[#9e703d]/50 rounded-lg py-1.5 px-2.5 text-xs text-[#3b200e] mb-3 space-y-0.5">
+              <div>最終積分：<strong id="win-score" class="text-[#c2410c]">0</strong> 分</div>
+              <div>完成封箱：<strong id="win-lines">0</strong> 層</div>
+            </div>
+            <button id="win-restart-btn" type="button" class="tactile-btn btn-amber w-full py-2 text-sm">
+              再玩一次
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側狀態與控制按鈕 -->
+    <aside class="w-full max-w-[360px] lg:w-48 grid grid-cols-2 lg:grid-cols-1 gap-2.5 order-3">
+      <div class="crate-panel p-2.5 flex flex-col items-center">
+        <div class="text-[11px] font-extrabold tracking-wider text-[#5c3518] mb-1">
+          下一個 <span class="opacity-75">NEXT</span>
+        </div>
+        <div class="crate-well w-full h-16 sm:h-20 flex items-center justify-center">
+          <canvas id="next-canvas" width="96" height="72"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+        <div class="crate-panel p-2.5 flex flex-col items-center justify-center">
+          <div class="text-[11px] font-extrabold tracking-wider text-[#5c3518]">打包積分</div>
+          <div id="score" class="font-display text-xl sm:text-2xl font-black text-[#2b180c] leading-tight mt-0.5">0</div>
+        </div>
+
+        <div class="crate-panel p-2.5 flex flex-col items-center justify-center">
+          <div class="text-[11px] font-extrabold tracking-wider text-[#5c3518]">封箱層數</div>
+          <div id="lines" class="font-display text-xl sm:text-2xl font-black text-[#2b180c] leading-tight mt-0.5">0</div>
+        </div>
+      </div>
+
+      <div class="col-span-2 lg:col-span-1 flex flex-col gap-2">
+        <button id="pause-btn" type="button" class="tactile-btn btn-kraft py-2 px-3 text-sm w-full">
+          暫停 (P)
+        </button>
+        <button id="sound-btn" type="button" class="tactile-btn btn-kraft py-2 px-3 text-sm w-full">
+          音效：開
+        </button>
+        <button id="restart-btn" type="button" class="tactile-btn btn-danger py-2 px-3 text-sm w-full">
+          重新打包
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 底部立體操作按鈕列 -->
+  <footer class="w-full max-w-2xl mt-2.5">
+    <div class="crate-panel p-2 grid grid-cols-6 gap-1.5 sm:gap-2">
+      <button id="ctrl-hold" type="button" class="tactile-btn btn-kraft py-2 sm:py-2.5 flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-base leading-none">⇄</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5">暫存</span>
+      </button>
+      <button id="ctrl-left" type="button" class="tactile-btn btn-kraft py-2 sm:py-2.5 flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-base leading-none">◀</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5">左移</span>
+      </button>
+      <button id="ctrl-down" type="button" class="tactile-btn btn-kraft py-2 sm:py-2.5 flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-base leading-none">▼</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5">加速</span>
+      </button>
+      <button id="ctrl-right" type="button" class="tactile-btn btn-kraft py-2 sm:py-2.5 flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-base leading-none">▶</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5">右移</span>
+      </button>
+      <button id="ctrl-rotate" type="button" class="tactile-btn btn-amber py-2 sm:py-2.5 flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-base leading-none">↻</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5">旋轉</span>
+      </button>
+      <button id="ctrl-drop" type="button" class="tactile-btn btn-amber py-2 sm:py-2.5 flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-base leading-none">⬇</span>
+        <span class="text-[10px] sm:text-xs font-extrabold mt-0.5">落底</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const COLS = 10;
+    const ROWS = 20;
+    const CELL_SIZE = 26;
+    const MAX_LEVEL = 5;
+
+    const SHAPES = {
+      1: [[1, 1, 1, 1]],
+      2: [[1, 1], [1, 1]],
+      3: [[0, 1, 0], [1, 1, 1]],
+      4: [[1, 0, 0], [1, 1, 1]],
+      5: [[0, 0, 1], [1, 1, 1]],
+      6: [[0, 1, 1], [1, 1, 0]],
+      7: [[1, 1, 0], [0, 1, 1]],
+    };
+
+    // 膠帶僅使用淺棕色 ('tan') 與灰色 ('gray') 兩種
+    const BOX_THEMES = {
+      1: { base: '#d9a66c', light: '#ecc08d', dark: '#a6763e', style: 'long_box', tape: 'tan' },
+      2: { base: '#d4a064', light: '#e8ba84', dark: '#9e6f38', style: 'big_square', tape: 'tan' },
+      3: { base: '#c4925a', light: '#dbad78', dark: '#916432', style: 't_box', tape: 'gray' },
+      4: { base: '#cfa16b', light: '#e3b986', dark: '#9e723f', style: 'j_box', tape: 'gray' },
+      5: { base: '#d9ab73', light: '#ecc390', dark: '#a67a46', style: 'l_box', tape: 'tan' },
+      6: { base: '#c79b65', light: '#ddb582', dark: '#946b3b', style: 's_box', tape: 'gray' },
+      7: { base: '#cfa069', light: '#e3b884', dark: '#9c703d', style: 'z_box', tape: 'tan' },
+    };
+
+    // Web Audio 合成音效引擎
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return this.ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      tone(freq, endFreq, duration, type = 'triangle', gainPeak = 0.08, delay = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      tapeZip(duration = 0.14, delay = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1650, now);
+        filter.Q.setValueAtTime(2.4, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + duration + 0.01);
+      }
+
+      move() { this.tone(250, 290, 0.045, 'triangle', 0.05); }
+      rotate() { this.tone(360, 520, 0.065, 'sine', 0.06); }
+      softDrop() { this.tone(170, 125, 0.05, 'triangle', 0.045); }
+      hardDrop() {
+        this.tone(190, 75, 0.11, 'triangle', 0.09);
+        this.tapeZip(0.08, 0.02);
+      }
+      lock() { this.tone(130, 80, 0.09, 'triangle', 0.08); }
+      hold() {
+        this.tone(420, 560, 0.07, 'sine', 0.06);
+        this.tapeZip(0.07, 0.02);
+      }
+      clear(count) {
+        const base = 440 + count * 65;
+        this.tapeZip(0.16, 0);
+        this.tone(base, base * 1.25, 0.12, 'triangle', 0.09, 0.03);
+        this.tone(base * 1.25, base * 1.5, 0.15, 'triangle', 0.09, 0.12);
+      }
+      levelUp() {
+        this.tone(523.25, 523.25, 0.09, 'triangle', 0.09, 0);
+        this.tone(659.25, 659.25, 0.09, 'triangle', 0.09, 0.08);
+        this.tone(783.99, 1046.5, 0.16, 'triangle', 0.1, 0.16);
+      }
+      win() {
+        this.tone(523.25, 523.25, 0.11, 'triangle', 0.1, 0);
+        this.tone(659.25, 659.25, 0.11, 'triangle', 0.1, 0.1);
+        this.tone(783.99, 783.99, 0.11, 'triangle', 0.1, 0.2);
+        this.tone(1046.5, 1318.5, 0.25, 'triangle', 0.11, 0.3);
+      }
+      gameOver() {
+        this.tone(250, 170, 0.15, 'sawtooth', 0.07, 0);
+        this.tone(170, 95, 0.25, 'sawtooth', 0.07, 0.14);
+      }
+    }
+
+    const sfx = new SoundFX();
+    const gameCanvas = document.getElementById('game-canvas');
+    const ctx = gameCanvas.getContext('2d');
+    const nextCanvas = document.getElementById('next-canvas');
+    const nextCtx = nextCanvas.getContext('2d');
+    const holdCanvas = document.getElementById('hold-canvas');
+    const holdCtx = holdCanvas.getContext('2d');
+
+    let nextPieceUid = 1;
+    let board = [];
+    let current = null;
+    let nextPiece = null;
+    let holdPiece = null;
+    let canHold = true;
+
+    let score = 0;
+    let highScore = 0;
+    let lines = 0;
+    let level = 1;
+    let dropCounter = 0;
+    let dropInterval = 650;
+    let lastTime = 0;
+    let gameOver = false;
+    let isPaused = false;
+    let stageCleared = false;
+    let flashRows = [];
+    let flashTimer = 0;
+
+    try {
+      highScore = Number(localStorage.getItem('taste_move_high_score') || '0') || 0;
+    } catch (e) {
+      highScore = 0;
+    }
+
+    function createBoard() {
+      return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    }
+
+    function createPiece(id) {
+      const matrix = SHAPES[id].map(row => [...row]);
+      return {
+        uid: nextPieceUid++,
+        id,
+        rot: 0,
+        matrix,
+        x: Math.floor((COLS - matrix[0].length) / 2),
+        y: 0,
+      };
+    }
+
+    function randomPieceId() {
+      return Math.floor(Math.random() * 7) + 1;
+    }
+
+    function rotateMatrix(matrix) {
+      return matrix[0].map((_, colIdx) => matrix.map(row => row[colIdx]).reverse());
+    }
+
+    function getDropInterval() {
+      return Math.max(140, 650 - (level - 1) * 125);
+    }
+
+    // 只有同一個 uid 的相鄰格才視為同一件箱子，避免不同批箱子黏在一起
+    function samePiece(a, b) {
+      return Boolean(a && b && a.uid === b.uid && a.id === b.id);
+    }
+
+    function drawCardboardBase(context, px, py, size, theme, neighbors) {
+      context.fillStyle = theme.base;
+      context.fillRect(px, py, size, size);
+
+      context.fillStyle = theme.light;
+      if (!neighbors.top) context.fillRect(px + 1, py + 1, size - 2, 2);
+      if (!neighbors.left) context.fillRect(px + 1, py + 1, 2, size - 2);
+
+      context.fillStyle = theme.dark;
+      if (!neighbors.bottom) context.fillRect(px + 1, py + size - 3, size - 2, 2);
+      if (!neighbors.right) context.fillRect(px + size - 3, py + 1, 2, size - 2);
+
+      context.strokeStyle = 'rgba(43, 24, 12, 0.85)';
+      context.lineWidth = 1.3;
+      if (!neighbors.top) {
+        context.beginPath();
+        context.moveTo(px + 0.5, py + 0.7);
+        context.lineTo(px + size - 0.5, py + 0.7);
+        context.stroke();
+      }
+      if (!neighbors.bottom) {
+        context.beginPath();
+        context.moveTo(px + 0.5, py + size - 0.7);
+        context.lineTo(px + size - 0.5, py + size - 0.7);
+        context.stroke();
+      }
+      if (!neighbors.left) {
+        context.beginPath();
+        context.moveTo(px + 0.7, py + 0.5);
+        context.lineTo(px + 0.7, py + size - 0.5);
+        context.stroke();
+      }
+      if (!neighbors.right) {
+        context.beginPath();
+        context.moveTo(px + size - 0.7, py + 0.5);
+        context.lineTo(px + size - 0.7, py + size - 0.5);
+        context.stroke();
+      }
+    }
+
+    function drawBigSquareBox(context, px, py, fullSize, theme) {
+      const none = { top: false, bottom: false, left: false, right: false };
+      drawCardboardBase(context, px, py, fullSize, theme, none);
+
+      const midX = px + fullSize / 2;
+      const tapeW = Math.max(7, Math.floor(fullSize * 0.2));
+      const pad = Math.max(3, Math.floor(fullSize * 0.08));
+      const isGray = theme.tape === 'gray';
+
+      context.strokeStyle = 'rgba(59, 35, 14, 0.55)';
+      context.lineWidth = 1.1;
+      context.beginPath();
+      context.moveTo(midX, py + 2);
+      context.lineTo(midX, py + fullSize - 2);
+      context.stroke();
+
+      context.fillStyle = isGray ? 'rgba(148, 163, 184, 0.8)' : 'rgba(196, 154, 108, 0.82)';
+      context.fillRect(midX - tapeW / 2, py + pad, tapeW, fullSize - pad * 2);
+
+      context.fillStyle = isGray ? 'rgba(241, 245, 249, 0.42)' : 'rgba(254, 243, 199, 0.4)';
+      context.fillRect(midX - tapeW / 2 + 1.5, py + pad, 1.8, fullSize - pad * 2);
+    }
+
+    function drawSingleCellDetail(context, x, y, cell, size, neighbors) {
+      const theme = BOX_THEMES[cell.id] || BOX_THEMES[1];
+      const px = x * size;
+      const py = y * size;
+      const midX = px + size / 2;
+      const midY = py + size / 2;
+      const isGray = theme.tape === 'gray';
+      const tapeFill = isGray ? 'rgba(148, 163, 184, 0.8)' : 'rgba(196, 154, 108, 0.82)';
+      const tapeShine = isGray ? 'rgba(241, 245, 249, 0.38)' : 'rgba(254, 243, 199, 0.38)';
+      const tapeThick = Math.max(4, Math.floor(size * 0.24));
+
+      const adj = { ...neighbors };
+      let isTSingleBox = false;
+
+      if (theme.style === 't_box') {
+        const rot = cell.rot || 0;
+        if (rot === 0 && !neighbors.left && !neighbors.right && !neighbors.top && neighbors.bottom) {
+          isTSingleBox = true;
+          adj.bottom = false;
+        } else if (rot === 1 && !neighbors.top && !neighbors.bottom && !neighbors.right && neighbors.left) {
+          isTSingleBox = true;
+          adj.left = false;
+        } else if (rot === 2 && !neighbors.left && !neighbors.right && !neighbors.bottom && neighbors.top) {
+          isTSingleBox = true;
+          adj.top = false;
+        } else if (rot === 3 && !neighbors.top && !neighbors.bottom && !neighbors.left && neighbors.right) {
+          isTSingleBox = true;
+          adj.right = false;
+        } else {
+          if (rot === 0) adj.top = false;
+          if (rot === 1) adj.right = false;
+          if (rot === 2) adj.bottom = false;
+          if (rot === 3) adj.left = false;
+        }
+      }
+
+      drawCardboardBase(context, px, py, size, theme, adj);
+
+      context.fillStyle = tapeFill;
+      if (theme.style === 'long_box' || theme.style === 'big_square') {
+        const horiz = adj.left || adj.right;
+        if (horiz) {
+          const sx = adj.left ? px : px + 2;
+          const ex = adj.right ? px + size : px + size - 2;
+          context.fillRect(sx, midY - tapeThick / 2, ex - sx, tapeThick);
+          context.fillStyle = tapeShine;
+          context.fillRect(sx, midY - tapeThick / 2 + 1, ex - sx, 1.2);
+        } else {
+          const sy = adj.top ? py : py + 2;
+          const ey = adj.bottom ? py + size : py + size - 2;
+          context.fillRect(midX - tapeThick / 2, sy, tapeThick, ey - sy);
+          context.fillStyle = tapeShine;
+          context.fillRect(midX - tapeThick / 2 + 1, sy, 1.2, ey - sy);
+        }
+      } else if (theme.style === 't_box') {
+        if (isTSingleBox) {
+          const sW = Math.max(4, Math.floor(size * 0.22));
+          context.fillRect(midX - sW / 2, py + 2, sW, size - 4);
+          context.fillStyle = tapeShine;
+          context.fillRect(midX - sW / 2 + 1, py + 2, 1.2, size - 4);
+        } else {
+          const horiz = (cell.rot || 0) % 2 === 0;
+          if (horiz) {
+            const sx = adj.left ? px : px + 2;
+            const ex = adj.right ? px + size : px + size - 2;
+            context.fillRect(sx, midY - tapeThick / 2, ex - sx, tapeThick);
+            context.fillStyle = tapeShine;
+            context.fillRect(sx, midY - tapeThick / 2 + 1, ex - sx, 1.2);
+          } else {
+            const sy = adj.top ? py : py + 2;
+            const ey = adj.bottom ? py + size : py + size - 2;
+            context.fillRect(midX - tapeThick / 2, sy, tapeThick, ey - sy);
+            context.fillStyle = tapeShine;
+            context.fillRect(midX - tapeThick / 2 + 1, sy, 1.2, ey - sy);
+          }
+        }
+      } else {
+        const horiz = (cell.rot || 0) % 2 === 0;
+        if (horiz) {
+          context.fillRect(px, midY - tapeThick / 2, size, tapeThick);
+          context.fillStyle = tapeShine;
+          context.fillRect(px, midY - tapeThick / 2 + 1, size, 1.2);
+        } else {
+          context.fillRect(midX - tapeThick / 2, py, tapeThick, size);
+          context.fillStyle = tapeShine;
+          context.fillRect(midX - tapeThick / 2 + 1, py, 1.2, size);
+        }
+      }
+    }
+
+    function getFull2x2Blocks(matrix) {
+      const blocks = new Map();
+      for (let r = 0; r < matrix.length - 1; r++) {
+        for (let c = 0; c < matrix[0].length - 1; c++) {
+          const a = matrix[r][c];
+          const b = matrix[r][c + 1];
+          const d = matrix[r + 1][c];
+          const e = matrix[r + 1][c + 1];
+          if (a && a.id === 2 && samePiece(a, b) && samePiece(a, d) && samePiece(a, e)) {
+            blocks.set(`${r},${c}`, { r, c, theme: BOX_THEMES[2] });
+          }
+        }
+      }
+      return blocks;
+    }
+
+    function renderBoxMatrix(context, matrix, offsetX, offsetY, cellSize, isGhost = false) {
+      context.save();
+      if (isGhost) context.globalAlpha = 0.28;
+
+      const full2x2 = getFull2x2Blocks(matrix);
+      const skip = new Set();
+      full2x2.forEach(({ r, c }) => {
+        skip.add(`${r},${c}`);
+        skip.add(`${r},${c + 1}`);
+        skip.add(`${r + 1},${c}`);
+        skip.add(`${r + 1},${c + 1}`);
+      });
+
+      full2x2.forEach(({ r, c, theme }) => {
+        drawBigSquareBox(context, (offsetX + c) * cellSize, (offsetY + r) * cellSize, cellSize * 2, theme);
+      });
+
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          const cell = matrix[r][c];
+          if (!cell || skip.has(`${r},${c}`)) continue;
+          const neighbors = {
+            top: r > 0 && samePiece(cell, matrix[r - 1][c]),
+            bottom: r < matrix.length - 1 && samePiece(cell, matrix[r + 1][c]),
+            left: c > 0 && samePiece(cell, matrix[r][c - 1]),
+            right: c < matrix[r].length - 1 && samePiece(cell, matrix[r][c + 1]),
+          };
+          drawSingleCellDetail(context, offsetX + c, offsetY + r, cell, cellSize, neighbors);
+        }
+      }
+
+      context.restore();
+    }
+
+    function renderPreview(context, canvasEl, pieceId) {
+      context.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      if (!pieceId) return;
+      const shape = SHAPES[pieceId];
+      const previewCell = 15;
+      const w = shape[0].length * previewCell;
+      const h = shape.length * previewCell;
+      const startX = Math.floor((canvasEl.width - w) / 2);
+      const startY = Math.floor((canvasEl.height - h) / 2);
+
+      context.save();
+      context.translate(startX, startY);
+      const grid = shape.map(row => row.map(v => (v ? { uid: 999999, id: pieceId, rot: 0 } : null)));
+      const full2x2 = getFull2x2Blocks(grid);
+      const skip = new Set();
+      full2x2.forEach(({ r, c }) => {
+        skip.add(`${r},${c}`);
+        skip.add(`${r},${c + 1}`);
+        skip.add(`${r + 1},${c}`);
+        skip.add(`${r + 1},${c + 1}`);
+      });
+      full2x2.forEach(({ r, c, theme }) => {
+        drawBigSquareBox(context, c * previewCell, r * previewCell, previewCell * 2, theme);
+      });
+      for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < grid[r].length; c++) {
+          const cell = grid[r][c];
+          if (!cell || skip.has(`${r},${c}`)) continue;
+          const neighbors = {
+            top: r > 0 && samePiece(cell, grid[r - 1][c]),
+            bottom: r < grid.length - 1 && samePiece(cell, grid[r + 1][c]),
+            left: c > 0 && samePiece(cell, grid[r][c - 1]),
+            right: c < grid[r].length - 1 && samePiece(cell, grid[r][c + 1]),
+          };
+          drawSingleCellDetail(context, c, r, cell, previewCell, neighbors);
+        }
+      }
+      context.restore();
+    }
+
+    function collide(piece, nextX = piece.x, nextY = piece.y, nextMatrix = piece.matrix) {
+      return nextMatrix.some((row, dy) =>
+        row.some((val, dx) => {
+          if (!val) return false;
+          const x = nextX + dx;
+          const y = nextY + dy;
+          return x < 0 || x >= COLS || y >= ROWS || (y >= 0 && board[y][x] !== null);
+        })
+      );
+    }
+
+    function getGhostY(piece) {
+      let gy = piece.y;
+      while (!collide(piece, piece.x, gy + 1, piece.matrix)) gy++;
+      return gy;
+    }
+
+    function syncStats() {
+      document.getElementById('score').textContent = score;
+      document.getElementById('lines').textContent = lines;
+      document.getElementById('level').textContent = level >= MAX_LEVEL ? `LV.${level} MAX` : `LV.${level}`;
+      document.getElementById('high-score').textContent = highScore;
+    }
+
+    function saveHighScore() {
+      if (score > highScore) {
+        highScore = score;
+        try {
+          localStorage.setItem('taste_move_high_score', String(highScore));
+        } catch (e) {}
+      }
+    }
+
+    function showVictory() {
+      stageCleared = true;
+      saveHighScore();
+      syncStats();
+      sfx.win();
+      document.getElementById('win-score').textContent = score;
+      document.getElementById('win-lines').textContent = lines;
+      document.getElementById('victory-overlay').classList.remove('hidden');
+    }
+
+    function checkLevelAndVictory() {
+      const targetLv = Math.min(MAX_LEVEL, Math.floor(lines / 10) + 1);
+      if (targetLv > level) {
+        level = targetLv;
+        dropInterval = getDropInterval();
+        syncStats();
+        if (level >= MAX_LEVEL) {
+          showVictory();
+          return;
+        }
+        sfx.levelUp();
+      } else if (level >= MAX_LEVEL && !stageCleared) {
+        showVictory();
+      }
+    }
+
+    function mergePiece() {
+      current.matrix.forEach((row, dy) => {
+        row.forEach((val, dx) => {
+          if (val && current.y + dy >= 0) {
+            board[current.y + dy][current.x + dx] = {
+              uid: current.uid,
+              id: current.id,
+              rot: current.rot,
+            };
+          }
+        });
+      });
+    }
+
+    function clearLines() {
+      let cleared = 0;
+      const clearedIndices = [];
+      for (let y = ROWS - 1; y >= 0; y--) {
+        if (board[y].every(cell => cell !== null)) {
+          clearedIndices.push(y);
+          board.splice(y, 1);
+          board.unshift(Array(COLS).fill(null));
+          cleared++;
+          y++;
+        }
+      }
+      if (cleared > 0) {
+        flashRows = clearedIndices;
+        flashTimer = 10;
+        sfx.clear(cleared);
+        lines += cleared;
+        score += [0, 100, 300, 500, 800][cleared] * level;
+        saveHighScore();
+        syncStats();
+        checkLevelAndVictory();
+      }
+    }
+
+    function spawnPiece() {
+      if (stageCleared || gameOver) return;
+      current = nextPiece || createPiece(randomPieceId());
+      nextPiece = createPiece(randomPieceId());
+      canHold = true;
+      renderPreview(nextCtx, nextCanvas, nextPiece.id);
+      if (collide(current)) {
+        gameOver = true;
+        saveHighScore();
+        syncStats();
+        sfx.gameOver();
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('gameover-overlay').classList.remove('hidden');
+      }
+    }
+
+    function moveHorizontal(dir) {
+      if (gameOver || isPaused || stageCleared || !current) return;
+      if (!collide(current, current.x + dir, current.y)) {
+        current.x += dir;
+        sfx.move();
+      }
+    }
+
+    function rotateCurrent() {
+      if (gameOver || isPaused || stageCleared || !current) return;
+      const rotated = rotateMatrix(current.matrix);
+      const kicks = [0, -1, 1, -2, 2];
+      for (const offsetX of kicks) {
+        if (!collide(current, current.x + offsetX, current.y, rotated)) {
+          current.x += offsetX;
+          current.matrix = rotated;
+          current.rot = (current.rot + 1) % 4;
+          sfx.rotate();
+          return;
+        }
+      }
+    }
+
+    function stepDown(fromSoftDrop = false) {
+      if (gameOver || isPaused || stageCleared || !current) return;
+      if (!collide(current, current.x, current.y + 1)) {
+        current.y++;
+        if (fromSoftDrop) {
+          score += 1;
+          saveHighScore();
+          syncStats();
+          sfx.softDrop();
+        }
+      } else {
+        sfx.lock();
+        mergePiece();
+        clearLines();
+        if (!stageCleared) spawnPiece();
+      }
+      dropCounter = 0;
+    }
+
+    function hardDrop() {
+      if (gameOver || isPaused || stageCleared || !current) return;
+      let dropped = 0;
+      while (!collide(current, current.x, current.y + 1)) {
+        current.y++;
+        dropped++;
+      }
+      if (dropped > 0) {
+        score += dropped * 2;
+        saveHighScore();
+        syncStats();
+      }
+      sfx.hardDrop();
+      mergePiece();
+      clearLines();
+      if (!stageCleared) spawnPiece();
+      dropCounter = 0;
+    }
+
+    function holdCurrent() {
+      if (gameOver || isPaused || stageCleared || !current || !canHold) return;
+      sfx.hold();
+      const prevId = current.id;
+      if (holdPiece === null) {
+        holdPiece = prevId;
+        spawnPiece();
+      } else {
+        const swapId = holdPiece;
+        holdPiece = prevId;
+        current = createPiece(swapId);
+        if (collide(current)) {
+          gameOver = true;
+          saveHighScore();
+          syncStats();
+          sfx.gameOver();
+          document.getElementById('final-score').textContent = score;
+          document.getElementById('gameover-overlay').classList.remove('hidden');
+        }
+      }
+      canHold = false;
+      renderPreview(holdCtx, holdCanvas, holdPiece);
+    }
+
+    function boostLevelCheat() {
+      if (gameOver || stageCleared) return;
+      if (level < MAX_LEVEL) {
+        level += 1;
+        dropInterval = getDropInterval();
+        syncStats();
+        if (level >= MAX_LEVEL) {
+          showVictory();
+        } else {
+          sfx.levelUp();
+        }
+      }
+    }
+
+    function togglePause() {
+      if (gameOver || stageCleared) return;
+      isPaused = !isPaused;
+      document.getElementById('pause-overlay').classList.toggle('hidden', !isPaused);
+      document.getElementById('pause-btn').textContent = isPaused ? '繼續 (P)' : '暫停 (P)';
+      if (!isPaused) lastTime = performance.now();
+    }
+
+    function drawBoardGrid() {
+      ctx.strokeStyle = 'rgba(229, 190, 139, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 1; x < COLS; x++) {
+        ctx.beginPath();
+        ctx.moveTo(x * CELL_SIZE, 0);
+        ctx.lineTo(x * CELL_SIZE, gameCanvas.height);
+        ctx.stroke();
+      }
+      for (let y = 1; y < ROWS; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y * CELL_SIZE);
+        ctx.lineTo(gameCanvas.width, y * CELL_SIZE);
+        ctx.stroke();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+      drawBoardGrid();
+      renderBoxMatrix(ctx, board, 0, 0, CELL_SIZE, false);
+
+      if (current && !gameOver && !stageCleared) {
+        const ghostY = getGhostY(current);
+        if (ghostY > current.y) {
+          const ghostGrid = current.matrix.map(row =>
+            row.map(v => (v ? { uid: current.uid, id: current.id, rot: current.rot } : null))
+          );
+          renderBoxMatrix(ctx, ghostGrid, current.x, ghostY, CELL_SIZE, true);
+        }
+
+        const activeGrid = current.matrix.map(row =>
+          row.map(v => (v ? { uid: current.uid, id: current.id, rot: current.rot } : null))
+        );
+        renderBoxMatrix(ctx, activeGrid, current.x, current.y, CELL_SIZE, false);
+      }
+
+      if (flashTimer > 0 && flashRows.length > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(254, 243, 199, ${(flashTimer / 10) * 0.55})`;
+        flashRows.forEach(y => {
+          ctx.fillRect(0, y * CELL_SIZE, gameCanvas.width, CELL_SIZE);
+        });
+        ctx.restore();
+        flashTimer--;
+      }
+    }
+
+    function update(time = 0) {
+      const delta = time - lastTime;
+      lastTime = time;
+      if (!gameOver && !isPaused && !stageCleared) {
+        dropCounter += delta;
+        if (dropCounter > dropInterval) stepDown(false);
+      }
+      draw();
+      requestAnimationFrame(update);
+    }
+
+    function resetGame() {
+      board = createBoard();
+      score = 0;
+      lines = 0;
+      level = 1;
+      dropCounter = 0;
+      dropInterval = getDropInterval();
+      gameOver = false;
+      isPaused = false;
+      stageCleared = false;
+      holdPiece = null;
+      canHold = true;
+      flashRows = [];
+      flashTimer = 0;
+
+      document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      document.getElementById('victory-overlay').classList.add('hidden');
+      document.getElementById('pause-btn').textContent = '暫停 (P)';
+
+      renderPreview(holdCtx, holdCanvas, null);
+      nextPiece = createPiece(randomPieceId());
+      spawnPiece();
+      syncStats();
+      lastTime = performance.now();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+      if (e.key === 'p' || e.key === 'P') {
+        togglePause();
+        return;
+      }
+      if (e.key === 'h' || e.key === 'H') {
+        boostLevelCheat();
+        return;
+      }
+      if (gameOver || isPaused || stageCleared) return;
+
+      if (e.key === 'ArrowLeft') moveHorizontal(-1);
+      else if (e.key === 'ArrowRight') moveHorizontal(1);
+      else if (e.key === 'ArrowDown') stepDown(true);
+      else if (e.key === 'ArrowUp') rotateCurrent();
+      else if (e.key === ' ') hardDrop();
+      else if (e.key === 'c' || e.key === 'C' || e.key === 'Shift') holdCurrent();
+    });
+
+    function bindHoldButton(btnId, actionFn, repeatMs = 110) {
+      const btn = document.getElementById(btnId);
+      let intervalId = null;
+      let started = false;
+
+      const start = e => {
+        e.preventDefault();
+        if (started) return;
+        started = true;
+        btn.classList.add('is-pressed');
+        actionFn();
+        clearInterval(intervalId);
+        intervalId = setInterval(actionFn, repeatMs);
+      };
+
+      const stop = () => {
+        started = false;
+        btn.classList.remove('is-pressed');
+        clearInterval(intervalId);
+        intervalId = null;
+      };
+
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', stop);
+      btn.addEventListener('pointerleave', stop);
+      btn.addEventListener('pointercancel', stop);
+    }
+
+    bindHoldButton('ctrl-left', () => moveHorizontal(-1), 110);
+    bindHoldButton('ctrl-right', () => moveHorizontal(1), 110);
+    bindHoldButton('ctrl-down', () => stepDown(true), 70);
+
+    document.getElementById('ctrl-rotate').addEventListener('click', rotateCurrent);
+    document.getElementById('ctrl-drop').addEventListener('click', hardDrop);
+    document.getElementById('ctrl-hold').addEventListener('click', holdCurrent);
+
+    document.getElementById('pause-btn').addEventListener('click', togglePause);
+    document.getElementById('resume-btn').addEventListener('click', togglePause);
+
+    document.getElementById('sound-btn').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('sound-btn').textContent = sfx.enabled ? '音效：開' : '音效：關';
+      if (sfx.enabled) sfx.rotate();
+    });
+
+    document.getElementById('restart-btn').addEventListener('click', resetGame);
+    document.getElementById('modal-restart-btn').addEventListener('click', resetGame);
+    document.getElementById('win-restart-btn').addEventListener('click', resetGame);
+
+    resetGame();
+    requestAnimationFrame(update);
+  </script>
+</body>
+</html>
